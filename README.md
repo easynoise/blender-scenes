@@ -1,6 +1,6 @@
 # Blender-Szenen
 
-Blender-Szenen von Andrej Golenko, per Python-Skript aufgebaut. Vorlagen sind eigene Bilder, die ich vor Jahren mit KI über Discord generiert habe.
+Blender-Szenen von Andrej Golenko, per Python-Skript aufgebaut. Vorlagen sind eigene Bilder, die ich vor Jahren mit Midjourney generiert habe.
 
 | [Abstrakte Landschaft](#abstrakte-landschaft) | [Art-déco-Relief](#art-déco-relief) | [Würfelfeld](#würfelfeld) |
 |:---:|:---:|:---:|
