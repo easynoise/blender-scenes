@@ -99,6 +99,10 @@ Dateien: [`bauhaus-komposition/`](bauhaus-komposition)
 
 Schwarze Skyline mit Glut zwischen den Türmen. Jedes Gebäude ist eine eigene Platte in echter Tiefe; die Umrisse sind von Hand nachgezeichnet, die Grautöne aus der Vorlage gemessen. Die Glut besteht aus Leuchtstreifen hinter den Oberkanten der vorderen Bauten und einem weichen Farbverlauf darüber. Der Boden spiegelt wirklich.
 
+Dazu gibt es eine Kamerafahrt als Endlosschleife (16 Sekunden, 3440 × 1440): [`glutstadt_kamerafahrt.mp4`](glutstadt/glutstadt_kamerafahrt.mp4). Sie liegt in der `.blend` als eigene Szene und wird mit `glut_kamerafahrt.py` angelegt und gerendert.
+
+[![Kamerafahrt durch die Glutstadt](glutstadt/glutstadt_kamerafahrt_vorschau.gif)](glutstadt/glutstadt_kamerafahrt.mp4)
+
 Dateien: [`glutstadt/`](glutstadt)
 
 ### Pyramidenberge
