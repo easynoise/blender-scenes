@@ -40,5 +40,21 @@ Die Datei enthält zwei Szenen mit denselben Objekten: „Abstrakte Landschaft�
 
 Die Datei enthält die Szenen „Art-Deco-Relief“ (2:1) und „Relief Ultrawide 3440x1440“ (21:9).
 
+## Würfelfeld
+
+![Würfelfeld](wuerfelfeld/wuerfelfeld_render.png)
+
+3D-Nachbau eines eigenen KI-Bildes: dunkle Metallwürfel über glühenden Gruben, hinten rechts im Dunst. Kamera und Hauptwürfel sind aus den Fluchtlinien und Eckpunkten der Vorlage zurückgerechnet, den Boden füllt das Skript automatisch.
+
+| Datei | Inhalt |
+|---|---|
+| `wuerfelfeld/wuerfelfeld.blend` | Fertige Szene |
+| `wuerfelfeld/wuerfelfeld_bauen.py` | Skript, das die Szene komplett erzeugt |
+| `wuerfelfeld/wuerfelfeld_3440x1440.png` | Hintergrundbild für 21:9-Monitore |
+| `wuerfelfeld/wuerfelfeld_4K.png` | Render in 3840 × 1920 |
+| `wuerfelfeld/wuerfelfeld_render.png` | Vorschau in 1536 × 768 |
+
+Die Datei enthält die Szenen „Wuerfelfeld“ (2:1) und „Wuerfelfeld Ultrawide 3440x1440“ (21:9).
+
 ## Lizenz
 MIT (siehe LICENSE).
