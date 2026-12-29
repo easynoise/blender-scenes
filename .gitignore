@@ -1,0 +1,11 @@
+# Blender-Sicherungen
+*.blend[0-9]*
+
+# Python
+__pycache__/
+
+# System und Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
