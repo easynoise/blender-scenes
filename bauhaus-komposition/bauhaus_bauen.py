@@ -54,6 +54,7 @@ def platte(name,p,h,oben,unten=None,d=.07,deck=1.0,c="Platten",fase=.008,loch=No
     if dg is None: bpy.context.window.scene=scene; dg=bpy.context.evaluated_depsgraph_get()
     dg.update(); me=bpy.data.meshes.new_from_object(t.evaluated_get(dg)); me.name=name; bpy.data.objects.remove(t); bpy.data.curves.remove(cu)
     co=np.empty(len(me.vertices)*3,np.float32); me.vertices.foreach_get("co",co); co=co.reshape(-1,3); co=np.stack([co[:,0],-(h-d/2)-co[:,2],co[:,1]],1); me.vertices.foreach_set("co",co.ravel()); me.update()
+    lo,hi=co.min(0),co.max(0); me.use_auto_texspace=False; me.texspace_location=[float(v) for v in (lo+hi)/2]; me.texspace_size=[float(max(v,.001)) for v in (hi-lo)/2]     # Verlauf laeuft je Platte von unten nach oben
     return fertig(bpy.data.objects.new(name,me),c,MATT,oben,unten,deck)
 def scheibe(x,z,r,h,oben,unten=None,d=.07,rz=None,deck=1.0,c="Scheiben"):
     global zahl; zahl+=1; return platte(f"Scheibe {zahl:03d}",bogen(x,z,r,rz=rz,n=max(28,int(r*1.6)))[:-1],h,oben,unten,d,deck,c,min(.008,r/900))

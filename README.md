@@ -9,8 +9,8 @@ Blender-Szenen von Andrej Golenko, per Python-Skript aufgebaut. Vorlagen sind ei
 | [![Würfelfeld](wuerfelfeld/wuerfelfeld_render.png)](wuerfelfeld) | [![Glasblöcke](glasbloecke/glasbloecke_render.png)](glasbloecke) |
 | **[Dünenlandschaft](#dünenlandschaft)** | **[Kristallflächen](#kristallflächen)** |
 | [![Dünenlandschaft](duenenlandschaft/duenenlandschaft_render.png)](duenenlandschaft) | [![Kristallflächen](kristallflaechen/kristallflaechen_render.png)](kristallflaechen) |
-| **[Bauhaus-Komposition](#bauhaus-komposition)** | |
-| [![Bauhaus-Komposition](bauhaus-komposition/bauhaus_komposition_render.png)](bauhaus-komposition) | |
+| **[Bauhaus-Komposition](#bauhaus-komposition)** | **[Glutstadt](#glutstadt)** |
+| [![Bauhaus-Komposition](bauhaus-komposition/bauhaus_komposition_render.png)](bauhaus-komposition) | [![Glutstadt](glutstadt/glutstadt_render.png)](glutstadt) |
 
 ## Aufbau
 
@@ -90,6 +90,14 @@ Dateien: [`kristallflaechen/`](kristallflaechen)
 Kugeln, Scheiben, Stäbe und ein rotes Band schweben vor einer petrolfarbenen Wand. Licht und Schatten kommen von einer echten Lichtquelle, die Glanzlichter auf den Kugeln von einer Softbox, die nur in den Spiegelungen sichtbar ist. Alle Körper teilen sich drei Materialien; ihre Farben stehen als Custom Properties `oben` und `unten` am Objekt.
 
 Dateien: [`bauhaus-komposition/`](bauhaus-komposition)
+
+### Glutstadt
+
+![Glutstadt](glutstadt/glutstadt_render.png)
+
+Schwarze Skyline mit Glut zwischen den Türmen. Jedes Gebäude ist eine eigene Platte in echter Tiefe; die Umrisse sind von Hand nachgezeichnet, die Grautöne aus der Vorlage gemessen. Die Glut besteht aus Leuchtstreifen hinter den Oberkanten der vorderen Bauten und einem weichen Farbverlauf darüber. Der Boden spiegelt wirklich.
+
+Dateien: [`glutstadt/`](glutstadt)
 
 ## Lizenz
 
