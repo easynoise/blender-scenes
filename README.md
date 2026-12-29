@@ -24,5 +24,21 @@ Erstellt mit Blender 5.3.1, gerendert mit Cycles.
 
 Die Datei enthält zwei Szenen mit denselben Objekten: „Abstrakte Landschaft“ (2:1) und „Ultrawide 3440x1440“ (21:9). Alles ist für die Kameraansicht gebaut. Berge, Türme und Wolken sind in der Tiefe gestaffelte Ebenen.
 
+## Art-déco-Relief
+
+![Art-déco-Relief](art-deco-relief/art_deco_relief_render.png)
+
+3D-Nachbau eines weiteren eigenen KI-Bildes: ein Wandrelief aus mattem Schwarz, gebürstetem Gold und rotem Lack. Alle Formen sind echte Geometrie mit Fasen, Schatten entstehen aus der Beleuchtung.
+
+| Datei | Inhalt |
+|---|---|
+| `art-deco-relief/art_deco_relief.blend` | Fertige Szene |
+| `art-deco-relief/relief_bauen.py` | Skript, das die Szene komplett erzeugt |
+| `art-deco-relief/art_deco_relief_3440x1440.png` | Hintergrundbild für 21:9-Monitore |
+| `art-deco-relief/art_deco_relief_4K.png` | Render in 3840 × 1920 |
+| `art-deco-relief/art_deco_relief_render.png` | Vorschau in 1536 × 768 |
+
+Die Datei enthält die Szenen „Art-Deco-Relief“ (2:1) und „Relief Ultrawide 3440x1440“ (21:9).
+
 ## Lizenz
 MIT (siehe LICENSE).
