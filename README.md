@@ -9,6 +9,8 @@ Blender-Szenen von Andrej Golenko, per Python-Skript aufgebaut. Vorlagen sind ei
 | [![Würfelfeld](wuerfelfeld/wuerfelfeld_render.png)](wuerfelfeld) | [![Glasblöcke](glasbloecke/glasbloecke_render.png)](glasbloecke) |
 | **[Dünenlandschaft](#dünenlandschaft)** | **[Kristallflächen](#kristallflächen)** |
 | [![Dünenlandschaft](duenenlandschaft/duenenlandschaft_render.png)](duenenlandschaft) | [![Kristallflächen](kristallflaechen/kristallflaechen_render.png)](kristallflaechen) |
+| **[Bauhaus-Komposition](#bauhaus-komposition)** | |
+| [![Bauhaus-Komposition](bauhaus-komposition/bauhaus_komposition_render.png)](bauhaus-komposition) | |
 
 ## Aufbau
 
@@ -80,6 +82,14 @@ Dateien: [`duenenlandschaft/`](duenenlandschaft)
 Mosaik aus 190 Kristallfacetten in Petrol, Gold und Rot. Die Facetten sind von Hand nachgezeichnet, ihre Farben an den Ecken aus der Vorlage gemessen. Die Kristallspitzen haben echte Höhe, Lichtkanten und Spiegelungen liegen als eigene Ebenen darüber.
 
 Dateien: [`kristallflaechen/`](kristallflaechen)
+
+### Bauhaus-Komposition
+
+![Bauhaus-Komposition](bauhaus-komposition/bauhaus_komposition_render.png)
+
+Kugeln, Scheiben, Stäbe und ein rotes Band schweben vor einer petrolfarbenen Wand. Licht und Schatten kommen von einer echten Lichtquelle, die Glanzlichter auf den Kugeln von einer Softbox, die nur in den Spiegelungen sichtbar ist. Alle Körper teilen sich drei Materialien; ihre Farben stehen als Custom Properties `oben` und `unten` am Objekt.
+
+Dateien: [`bauhaus-komposition/`](bauhaus-komposition)
 
 ## Lizenz
 
