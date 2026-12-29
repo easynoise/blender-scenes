@@ -11,6 +11,8 @@ Blender-Szenen von Andrej Golenko, per Python-Skript aufgebaut. Vorlagen sind ei
 | [![Dünenlandschaft](duenenlandschaft/duenenlandschaft_render.png)](duenenlandschaft) | [![Kristallflächen](kristallflaechen/kristallflaechen_render.png)](kristallflaechen) |
 | **[Bauhaus-Komposition](#bauhaus-komposition)** | **[Glutstadt](#glutstadt)** |
 | [![Bauhaus-Komposition](bauhaus-komposition/bauhaus_komposition_render.png)](bauhaus-komposition) | [![Glutstadt](glutstadt/glutstadt_render.png)](glutstadt) |
+| **[Pyramidenberge](#pyramidenberge)** | |
+| [![Pyramidenberge](pyramidenberge/pyramidenberge_render.png)](pyramidenberge) | |
 
 ## Aufbau
 
@@ -98,6 +100,14 @@ Dateien: [`bauhaus-komposition/`](bauhaus-komposition)
 Schwarze Skyline mit Glut zwischen den Türmen. Jedes Gebäude ist eine eigene Platte in echter Tiefe; die Umrisse sind von Hand nachgezeichnet, die Grautöne aus der Vorlage gemessen. Die Glut besteht aus Leuchtstreifen hinter den Oberkanten der vorderen Bauten und einem weichen Farbverlauf darüber. Der Boden spiegelt wirklich.
 
 Dateien: [`glutstadt/`](glutstadt)
+
+### Pyramidenberge
+
+![Pyramidenberge](pyramidenberge/pyramidenberge_render.png)
+
+Facettierte Berge mit leuchtendem Liniennetz vor einem großen Mond, dazu Nebelketten, Bäume und Felsen. Alle Flächen sind von Hand nachgezeichnet und in der Tiefe gestaffelt; ihr Farbverlauf ist jeweils an die sichtbaren Pixel der Vorlage angepasst. Die Bäume entstehen per Zufall, aber immer gleich. Die Szene leuchtet selbst und braucht keine Lampe.
+
+Dateien: [`pyramidenberge/`](pyramidenberge)
 
 ## Lizenz
 
