@@ -2,9 +2,11 @@
 
 Blender-Szenen von Andrej Golenko, per Python-Skript aufgebaut. Vorlagen sind eigene Bilder, die ich vor Jahren mit Midjourney generiert habe.
 
-| [Abstrakte Landschaft](#abstrakte-landschaft) | [Art-déco-Relief](#art-déco-relief) | [Würfelfeld](#würfelfeld) |
-|:---:|:---:|:---:|
-| [![Abstrakte Landschaft](abstrakte-landschaft/abstrakte_landschaft_render.png)](abstrakte-landschaft) | [![Art-déco-Relief](art-deco-relief/art_deco_relief_render.png)](art-deco-relief) | [![Würfelfeld](wuerfelfeld/wuerfelfeld_render.png)](wuerfelfeld) |
+| [Abstrakte Landschaft](#abstrakte-landschaft) | [Art-déco-Relief](#art-déco-relief) |
+|:---:|:---:|
+| [![Abstrakte Landschaft](abstrakte-landschaft/abstrakte_landschaft_render.png)](abstrakte-landschaft) | [![Art-déco-Relief](art-deco-relief/art_deco_relief_render.png)](art-deco-relief) |
+| **[Würfelfeld](#würfelfeld)** | **[Glasblöcke](#glasblöcke)** |
+| [![Würfelfeld](wuerfelfeld/wuerfelfeld_render.png)](wuerfelfeld) | [![Glasblöcke](glasbloecke/glasbloecke_render.png)](glasbloecke) |
 
 ## Aufbau
 
@@ -52,6 +54,14 @@ Dateien: [`art-deco-relief/`](art-deco-relief)
 Dunkle Metallwürfel über glühenden Gruben, hinten rechts im Dunst. Kamera und Hauptwürfel sind aus den Fluchtlinien und Eckpunkten der Vorlage zurückgerechnet, den Boden füllt das Skript automatisch.
 
 Dateien: [`wuerfelfeld/`](wuerfelfeld)
+
+### Glasblöcke
+
+![Glasblöcke](glasbloecke/glasbloecke_render.png)
+
+Orange Glaskörper in schwarzen Rahmen, umgeben von Schieferblöcken, Rauten, Linien und Farbspritzern. Eine versetzte Kamera mit Objektivverschiebung hält die Fronten rechtwinklig und zeigt trotzdem die Seitenflächen.
+
+Dateien: [`glasbloecke/`](glasbloecke)
 
 ## Lizenz
 
