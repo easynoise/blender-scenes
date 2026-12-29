@@ -7,8 +7,8 @@ Blender-Szenen von Andrej Golenko, per Python-Skript aufgebaut. Vorlagen sind ei
 | [![Abstrakte Landschaft](abstrakte-landschaft/abstrakte_landschaft_render.png)](abstrakte-landschaft) | [![Art-déco-Relief](art-deco-relief/art_deco_relief_render.png)](art-deco-relief) |
 | **[Würfelfeld](#würfelfeld)** | **[Glasblöcke](#glasblöcke)** |
 | [![Würfelfeld](wuerfelfeld/wuerfelfeld_render.png)](wuerfelfeld) | [![Glasblöcke](glasbloecke/glasbloecke_render.png)](glasbloecke) |
-| **[Dünenlandschaft](#dünenlandschaft)** | |
-| [![Dünenlandschaft](duenenlandschaft/duenenlandschaft_render.png)](duenenlandschaft) | |
+| **[Dünenlandschaft](#dünenlandschaft)** | **[Kristallflächen](#kristallflächen)** |
+| [![Dünenlandschaft](duenenlandschaft/duenenlandschaft_render.png)](duenenlandschaft) | [![Kristallflächen](kristallflaechen/kristallflaechen_render.png)](kristallflaechen) |
 
 ## Aufbau
 
@@ -72,6 +72,14 @@ Dateien: [`glasbloecke/`](glasbloecke)
 Nächtliche Dünen unter einem leuchtenden Mond, durchzogen von einer roten Welle. Die Dünen sind glatte, in der Tiefe gestaffelte Flächen mit Lichtkanten und Verläufen, die Kugeln sind echte Körper. Alles ist für die Kameraansicht gebaut.
 
 Dateien: [`duenenlandschaft/`](duenenlandschaft)
+
+### Kristallflächen
+
+![Kristallflächen](kristallflaechen/kristallflaechen_render.png)
+
+Mosaik aus 190 Kristallfacetten in Petrol, Gold und Rot. Die Facetten sind von Hand nachgezeichnet, ihre Farben an den Ecken aus der Vorlage gemessen. Die Kristallspitzen haben echte Höhe, Lichtkanten und Spiegelungen liegen als eigene Ebenen darüber.
+
+Dateien: [`kristallflaechen/`](kristallflaechen)
 
 ## Lizenz
 
