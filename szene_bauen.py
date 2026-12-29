@@ -44,21 +44,50 @@ def ramp(N,stops):
     while len(el)<len(stops): el.new(.5)
     for e,(p,c) in zip(el,stops): e.position=p; e.color=c
     return r
-def m_planet():
-    m,nt,N,L=newmat("Roter Planet")
-    b=N('ShaderNodeBsdfPrincipled'); o=N('ShaderNodeOutputMaterial'); L(b.outputs[0],o.inputs[0])
-    t=N('ShaderNodeTexCoord'); mp=N('ShaderNodeMapping'); mp.inputs['Rotation'].default_value=(0,-.65,0); mp.inputs['Scale'].default_value=(.75,1,2.3)
-    L(t.outputs['Object'],mp.inputs[0])
-    n=N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=2.2; n.inputs['Detail'].default_value=14; n.inputs['Roughness'].default_value=.74; n.inputs['Distortion'].default_value=.5
-    L(mp.outputs[0],n.inputs['Vector'])
-    # Kratzer nur in einem Bereich rechts oben
-    d=N('ShaderNodeVectorMath'); d.operation='DISTANCE'; L(t.outputs['Object'],d.inputs[0]); d.inputs[1].default_value=(.42,-.85,.25)
-    mr=N('ShaderNodeMapRange'); L(d.outputs['Value'],mr.inputs[0]); mr.inputs[1].default_value=.1; mr.inputs[2].default_value=.95; mr.inputs[3].default_value=.13; mr.inputs[4].default_value=-.12
-    s=N('ShaderNodeMath'); s.operation='ADD'; L(n.outputs[0],s.inputs[0]); L(mr.outputs[0],s.inputs[1])
-    r=ramp(N,[(.585,(0,0,0,1)),(.66,(1,1,1,1))]); L(s.outputs[0],r.inputs[0])
-    x=N('ShaderNodeMix'); x.data_type='RGBA'; L(r.outputs[0],x.inputs[0]); x.inputs[6].default_value=(.74,.045,.016,1); x.inputs[7].default_value=(.035,.012,.010,1)
-    L(x.outputs[2],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.62; b.inputs['Specular IOR Level'].default_value=.2
-    return m
+def m_planet(name,glow,rim,band,seed):
+    """Planet: Verlauf aus der Normalen (Glanzpunkt oben, unten fast schwarz), Lichtsichel am Rand, feine Risse in einem Band.
+    glow/rim = Richtung von Glanz und Sichel, band = Liste (cx,cz,Winkel,halbe Laenge,halbe Breite,Staerke)"""
+    m,nt,N,L=newmat(name); o=N('ShaderNodeOutputMaterial'); g=N('ShaderNodeNewGeometry'); t=N('ShaderNodeTexCoord')
+    def M(op,a,b=None,clamp=False):
+        x=N('ShaderNodeMath'); x.operation=op; x.use_clamp=clamp
+        for i,q in enumerate((a,b)):
+            if q is None: continue
+            if isinstance(q,(int,float)): x.inputs[i].default_value=q
+            else: L(q,x.inputs[i])
+        return x.outputs[0]
+    def dot(v):
+        x=N('ShaderNodeVectorMath'); x.operation='DOT_PRODUCT'; L(g.outputs['Normal'],x.inputs[0]); l=math.sqrt(sum(q*q for q in v)); x.inputs[1].default_value=tuple(q/l for q in v); return x.outputs['Value']
+    def step(v,a,b):
+        x=N('ShaderNodeMapRange'); x.interpolation_type='SMOOTHSTEP'; L(v,x.inputs[0]); x.inputs[1].default_value=a; x.inputs[2].default_value=b; return x.outputs[0]
+    def mixc(f,a,b,mode='MIX'):
+        x=N('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type=mode
+        (L(f,x.inputs[0]) if not isinstance(f,(int,float)) else setattr(x.inputs[0],'default_value',f))
+        for i,q in((6,a),(7,b)):
+            if isinstance(q,tuple): x.inputs[i].default_value=q
+            else: L(q,x.inputs[i])
+        return x.outputs[2]
+    r=ramp(N,[(0,lin("110c0d")),(.2,lin("1c0f10")),(.456,lin("441414")),(.648,lin("7a1b14")),(.816,lin("bf2614")),(.888,lin("cf4423")),(.945,lin("de7142")),(1,lin("f0a070"))])
+    d=dot(glow); L(M('ADD',M('MULTIPLY',d,.8),.2),r.inputs[0]); base=r.outputs[0]
+    # Risse
+    sep=N('ShaderNodeSeparateXYZ'); L(t.outputs['Object'],sep.inputs[0]); X,Z=sep.outputs['X'],sep.outputs['Z']
+    mask=None
+    for cx,cz,an,hl,hw,st in band:
+        ca,sa=math.cos(an),math.sin(an); dx,dz=M('SUBTRACT',X,cx),M('SUBTRACT',Z,cz)
+        u=M('DIVIDE',M('ADD',M('MULTIPLY',dx,ca),M('MULTIPLY',dz,sa)),hl); w=M('DIVIDE',M('SUBTRACT',M('MULTIPLY',dz,ca),M('MULTIPLY',dx,sa)),hw)
+        e=M('MULTIPLY',M('MAXIMUM',M('SUBTRACT',1,M('ADD',M('MULTIPLY',u,u),M('MULTIPLY',w,w))),0),st); mask=e if mask is None else M('MAXIMUM',mask,e)
+    an=band[0][2]; mp=N('ShaderNodeMapping'); mp.vector_type='TEXTURE'; mp.inputs['Rotation'].default_value=(0,-an-.25,0); mp.inputs['Scale'].default_value=(1.7,1,.75); mp.inputs['Location'].default_value=(seed,seed*.7,seed*1.3); L(t.outputs['Object'],mp.inputs[0])
+    def noise(sc,de,ro,di):
+        n=N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=sc; n.inputs['Detail'].default_value=de; n.inputs['Roughness'].default_value=ro; n.inputs['Distortion'].default_value=di; L(mp.outputs[0],n.inputs['Vector']); return n.outputs[0]
+    flaeche=step(M('ADD',noise(4.2,15,.76,.9),M('MULTIPLY',mask,.17)),.632,.672)
+    linie=M('SUBTRACT',1,step(M('ABSOLUTE',M('SUBTRACT',noise(2.7,12,.68,1.1),.5)),.0,.017)); linie=M('MULTIPLY',linie,step(mask,.08,.45))
+    korn=step(noise(48,3,.7,0),.36,.52)
+    k=M('MULTIPLY',M('MAXIMUM',flaeche,M('MULTIPLY',linie,.75)),M('ADD',M('MULTIPLY',korn,.6),.4),True)
+    base=mixc(M('MULTIPLY',k,.82),base,lin("1f1214"))
+    fl=noise(5,8,.6,.3); fr=ramp(N,[(.3,(.88,.86,.86,1)),(.7,(1.08,1.06,1.05,1))]); L(fl,fr.inputs[0]); base=mixc(1.0,base,fr.outputs[0],'MULTIPLY')
+    # Lichtsichel
+    v=M('MULTIPLY',dot((0,1,0)),-1); s=M('SUBTRACT',M('SUBTRACT',M('MULTIPLY',dot((rim[0],0,rim[1])),.82),.37),v)
+    base=mixc(step(s,-.10,.05),base,mixc(.5,base,lin("f08a55"))); base=mixc(step(s,.0,.09),base,lin("fbeedb"))
+    e=N('ShaderNodeEmission'); L(base,e.inputs[0]); L(e.outputs[0],o.inputs[0]); return m
 def m_flat(n,c,e=0,rough=.6):
     m,nt,N,L=newmat(n); b=N('ShaderNodeBsdfPrincipled'); o=N('ShaderNodeOutputMaterial'); L(b.outputs[0],o.inputs[0])
     b.inputs['Base Color'].default_value=c; b.inputs['Roughness'].default_value=rough; b.inputs['Emission Color'].default_value=c; b.inputs['Emission Strength'].default_value=e; return m
@@ -70,11 +99,12 @@ def m_mount():
     b=N('ShaderNodeBsdfDiffuse'); e=N('ShaderNodeEmission'); s=N('ShaderNodeMixShader'); o=N('ShaderNodeOutputMaterial'); s.inputs[0].default_value=.25
     L(x.outputs[0],b.inputs[0]); L(x.outputs[0],e.inputs[0])
     L(e.outputs[0],s.inputs[1]); L(b.outputs[0],s.inputs[2]); L(s.outputs[0],o.inputs[0]); return m
-VC=m_vcol(); PLANET=m_planet(); MOUNT=m_mount()
+VC=m_vcol(); PLANET=m_planet("Planet gross",(.20,-.80,.62),(.42,.91),[(.36,.26,-.72,.88,.23,1.0),(-.3,-.52,-.05,.5,.13,.55)],3.1)
+PLANET2=m_planet("Planet klein",(-.02,-.80,.62),(-.12,.99),[(.12,.45,-.18,.62,.17,.95),(.55,-.05,-.75,.42,.2,1.0),(-.42,-.38,-.15,.45,.17,.85)],7.7); MOUNT=m_mount()
 RED=m_flat("Rot Linien",lin("d2301c"),.22); DISC=m_flat("Rot Scheiben",lin("e23c22"),.18); GREY=m_flat("Mond grau",lin("a3a596"),.55,.9)
 
 # ---------- Himmel
-cream=lin("dedec4"); midc=lin("a9ac9c"); dark=lin("2f3638"); fog=lin("2a3133"); black=lin("0a0e10")
+cream=lin("e5e2c6"); midc=lin("aaaa90"); dark=lin("2f3638"); fog=lin("2a3133"); black=lin("0a0e10")
 Y=40; nx,ny=160,90; v=[];cs=[];f=[]
 for j in range(ny+1):
     for i in range(nx+1):
@@ -86,38 +116,62 @@ for j in range(ny):
 mesh("Himmel",v,f,"Himmel",VC,cs)
 def poly(name,pts,y,cf,c):
     return mesh(name,[P(x,z,y) for x,z in pts],[tuple(range(len(pts)))],c,VC,[cf(x,z) for x,z in pts])
-def puff(k,px,py,r,y,top,atop,rot=0,squash=1):
-    """Wolkenball: heller Rand oben, nach unten ausblendend"""
-    n=48; v=[P(px,py,y)]; cs=[]; 
-    pts=[(px+r*math.cos(2*math.pi*i/n),py+r*squash*math.sin(2*math.pi*i/n)) for i in range(n)]
-    for q in pts: v.append(P(*q,y))
-    for x,z in [(px,py)]+pts:
-        t=((x-px)*math.sin(rot)-(z-py)/squash*math.cos(rot))/r
-        cs.append(top[:3]+(atop*max(0,.2+.8*t),))
-    mesh(f"Wolke {k:03d}",v,[(0,i+1,(i+1)%n+1) for i in range(n)],"Himmel",VC,cs)
-k=0
-def bank(p0,p1,n,r0,r1,shade,a,y):
-    global k
-    for i in range(n):
-        t=(i+random.random()*.6)/n; px=p0[0]+(p1[0]-p0[0])*t; py=p0[1]+(p1[1]-p0[1])*t+random.uniform(-10,10)-18*math.sin(t*9)
-        puff(k,px,py,random.uniform(r0,r1),y+k*.012,shade,a,squash=.8); k+=1
-wh=lin("eeeed8"); g1=lin("c9cab4"); g2=lin("9a9d90"); g3=lin("6d7370")
-bank((560,150),(1130,210),15,30,72,wh,.5,34); bank((660,235),(1240,265),15,26,62,g1,.55,32)
-bank((960,40),(1290,120),11,34,74,wh,.55,33); bank((1230,60),(1540,30),9,45,85,g1,.6,31)
-bank((330,60),(650,120),11,30,70,g1,.5,33); bank((20,40),(330,90),9,40,85,g2,.5,31)
-bank((1040,235),(1420,190),10,24,50,wh,.6,30); bank((620,300),(1120,315),12,22,48,g2,.45,30)
-puff(900,276,60,44,29,wh,1); puff(901,1160,226,34,29,wh,.95); puff(902,1325,85,42,29,wh,.9)
+def himmel(px,py):
+    r=math.hypot((px-820)/760,(py-110)/520); c=mix(cream,midc,(r-.12)/.5); c=mix(c,dark,(r-.5)/.6)
+    c=mix(c,fog,(py-240)/220); return mix(c,black,(py-500)/200)
+def puff(k,px,py,rx,ry,rot,y,hell=.6,a=.9,feder=.05,tief=.88):
+    """Weicher Wolkenball: heller Saum oben, geht nach unten in die Himmelsfarbe ueber"""
+    n=72; ri=[0,.2,.4,.55,.7,.8,.88,.94,1-feder,1]; v=[];cs=[];f=[]; ca,sa=math.cos(rot),math.sin(rot); lx=-.35 if px>800 else .35
+    hl=lin("f3f0d8")
+    for i,q in enumerate(ri):
+        for j in range(1 if i==0 else n):
+            u,w=q*math.cos(2*math.pi*j/n),q*math.sin(2*math.pi*j/n)          # w>0 = nach unten
+            x=px+u*rx*ca-w*ry*sa; z=py+u*rx*sa+w*ry*ca
+            up=-w*.94+u*lx; s=max(0,min(1,.42+.58*up)); s=s*s*(3-2*s)*(.55+.45*q*q)
+            loc=himmel(x,z); sh=tuple(c*tief for c in loc[:3])+(1,); c=mix(sh,mix(loc,hl,hell),s)
+            fade=max(0,min(1,(.75-(-up))/1.15)); fade=fade*fade*(3-2*fade)
+            v.append(P(x,z,y)); cs.append(c[:3]+(a*fade*(0 if i==len(ri)-1 else 1),))
+    for j in range(n): f.append((0,1+j,1+(j+1)%n))
+    for i in range(1,len(ri)-1):
+        b=1+(i-1)*n
+        for j in range(n): f.append((b+j,b+n+j,b+n+(j+1)%n,b+(j+1)%n))
+    mesh(f"Wolke {k:03d}",v,f,"Himmel",VC,cs)
+wr=random.Random(5); W_=[]
+# grosse weiche Baender, die zu den Seiten hin ansteigen
+for i in range(28):
+    x=wr.uniform(560,1480); z=wr.uniform(120,330)-max(0,x-1000)*.28; steig=-.12-max(0,x-900)/600*.55
+    W_.append((x,z,wr.uniform(70,170),wr.uniform(12,30),steig+wr.uniform(-.06,.06),.24,.7,.5,.94))
+for i in range(16):
+    x=wr.uniform(180,600); W_.append((x,wr.uniform(5,95)+(400-x)*.12,wr.uniform(60,130),wr.uniform(14,30),.25+(400-x)/900,.26,.65,.5,.94))
+# Wolkenbaelle aus der Vorlage
+for x,z,rx,ry,rot,h in [(1012,18,42,40,0,.55),(1050,42,48,44,0,.65),(1112,28,50,40,-.5,.45),(1150,55,48,32,-.6,.4),(1063,88,27,24,-.2,.6),(1046,68,19,17,0,.6),(1031,96,15,14,0,.6),(1100,92,36,22,-.4,.45),(1180,95,55,24,-.6,.35),
+ (700,122,42,21,0,.55),(748,134,46,24,0,.6),(802,130,40,20,0,.6),(852,138,44,18,-.1,.6),(776,156,32,13,0,.5),(832,160,24,11,0,.55),(868,166,32,13,0,.55),(690,170,46,18,.1,.4),
+ (975,160,46,20,-.2,.55),(1010,144,34,18,-.3,.6),(1052,150,48,20,-.35,.5),(1105,135,55,22,-.45,.4),(930,186,60,14,-.1,.45),(1010,186,66,15,-.2,.45),(1080,176,60,16,-.35,.4),
+ (985,227,23,18,0,.85),(940,240,56,14,-.15,.55),(1022,236,44,13,-.1,.5),(1078,220,46,15,-.3,.5),(885,262,66,13,-.08,.4),(800,248,60,12,.05,.35),(1000,268,70,14,-.12,.4),(760,290,60,14,0,.35),(900,300,80,14,-.05,.3),
+ (1240,168,40,26,-.3,.6),(1192,205,32,28,-.2,.7),(1056,268,27,36,0,.8),(1330,40,34,46,.15,.6),
+ (436,16,38,34,0,.6),(486,28,38,30,0,.65),(462,44,26,20,0,.55),(528,68,46,20,.05,.6),(592,64,56,24,0,.65),(400,40,40,24,.3,.4),(318,66,46,46,0,.25)]:
+    W_.append((x,z,rx,ry,rot,h,.95,.05,.9))
+W_.sort(key=lambda q:(q[7]<.2,q[1]+q[3]))            # Baender hinten, tiefer sitzende Baelle vorn
+for k,(x,z,rx,ry,rot,h,a,fe,ti) in enumerate(W_): puff(k,x,z,rx,ry,rot,34-k*.035,h,a,fe,ti)
+puff(900,276,60,44,44,0,29,.95,1,.03,.95); puff(901,1158,226,33,32,0,29,.95,1,.03,.92); puff(902,1326,86,33,34,0,29,.85,1,.03,.9)
+random.seed(21)
 
 # Diagonale Felsflanken oben links / rechts
-def flank(name,x0,sgn,n,y,yfade):
-    for i in range(n):
-        off=i/n; sx=x0+sgn*(random.uniform(0,20)); L=random.uniform(170,430); th=random.uniform(6,34)
-        py=-170+off*560+random.uniform(-14,14); s=.86
-        px2=sx+sgn*L*(1-off*.25); py2=py+L*s
-        b=random.choice([lin("20282b"),lin("2c3437"),lin("3c4444"),lin("3f4747"),lin("5a605b"),lin("171d20")])
-        pts=[(sx-sgn*130,py-26-86),(px2,py2),(sx+sgn*L*.35,py+L*.35*s+th),(sx-sgn*130,py+th-86)]
-        poly(f"{name} {i:02d}",pts,y+i*.01,lambda x,z:b[:3]+(0.0 if abs(x-px2)<1 else .8,),"Himmel")
-flank("Flanke links",0,1,46,27,0); flank("Flanke rechts",W,-1,46,27,0)
+def flank(name,x0,sgn):
+    S=.86; rr=random.Random(name); k=0
+    def strip(off,start,L,th,c,a,yy):          # Streifen parallel zum Hang, laeuft spitz und transparent aus
+        nonlocal k
+        q=[(start,off+S*start-th/2),(start+L*.3,off+S*(start+L*.3)-th/2),(start+L,off+S*(start+L)),(start+L*.45,off+S*(start+L*.45)+th/2),(start,off+S*start+th/2)]
+        p=[(x0+sgn*x,z) for x,z in q]; al=[a,a,0,a*.8,a]
+        mesh(f"{name} {k:02d}",[P(x,z,yy) for x,z in p],[(0,1,3,4),(1,2,3)],"Himmel",VC,[c[:3]+(w,) for w in al]); k+=1
+    for i in range(30):                        # breite dunkle Flaechen
+        t=i/29; off=-190+t*640+rr.uniform(-8,8); reach=300-190*abs(t-.42)*1.5
+        c=mix(lin("4d5652"),lin("1a2326"),min(1,t*1.5)); c=mix(c,rr.choice([lin("39433f"),lin("141c1f"),lin("2c3638")]),.45)
+        strip(off,-150,150+reach*rr.uniform(.85,1.15),rr.uniform(48,80),c,.86,28-i*.02)
+    for i in range(26):                        # schmale Lichtstreifen
+        off=rr.uniform(-170,330); st=rr.choice([-150,rr.uniform(-20,120)])
+        strip(off,st,rr.uniform(90,240),rr.uniform(2,9),rr.choice([lin("7d8375"),lin("666e65"),lin("8f9484")]),rr.uniform(.3,.7),27.2-i*.02)
+flank("Flanke links",0,1); flank("Flanke rechts",W,-1)
 
 # ---------- Gotische Türme: Silhouetten aus der Vorlage nachgezeichnet
 # Name -> (Tiefe y, Farbe oben, Farbe unten, Ausblenden von/bis in px, Punkte)
@@ -316,7 +370,7 @@ def ball(name,px,py,r,y,mat,c="Kugeln",drop=False):
             if q.co.z>0: s=(1-q.co.z)**.9*.9+.0; h=math.hypot(q.co.x,q.co.y); q.co.x*=min(1,(1-q.co.z)**.5); q.co.y*=min(1,(1-q.co.z)**.5); q.co.z*=3.2
     for q in bm.faces: q.smooth=True
     bm.to_mesh(bpy_m); bm.free(); o=add(name,bpy_m,c,mat); o.location=P(px,py,y); s=r/100*(D+y)/D; o.scale=(s,)*3; return o
-ball("Planet gross",455,256,135,-.75,PLANET); ball("Planet klein",1216,414,76.5,-.45,PLANET)
+ball("Planet gross",455,256,135,-.75,PLANET); ball("Planet klein",1216,414,76.5,-.45,PLANET2)
 ball("Mond",943,105,30.5,12,GREY); ball("Mond klein",849,62,8.5,12,GREY); ball("Tropfen",809,48,5.5,12,GREY,drop=True)
 def disc(i,px,py,r,y):
     import bmesh; m=bpy.data.meshes.new(f"Scheibe {i}"); bm=bmesh.new()
@@ -371,7 +425,7 @@ if bg: bg.inputs[0].default_value=(.03,.035,.04,1); bg.inputs[1].default_value=.
 cd=bpy.data.cameras.new("Kamera"); cd.sensor_width=36; cd.lens=36*D/15.36; cd.clip_end=200
 cam=add("Kamera",cd,"Licht und Kamera"); cam.location=(0,-D,0); cam.rotation_euler=(math.pi/2,0,0); scene.camera=cam
 r=scene.render; r.engine='CYCLES'; r.resolution_x,r.resolution_y=W,H; r.resolution_percentage=250   # 3840 x 1920 (4K-Breite)
-scene.cycles.samples=128; scene.cycles.use_denoising=True; scene.cycles.transparent_max_bounces=48; scene.cycles.max_bounces=5
+scene.cycles.samples=128; scene.cycles.use_denoising=True; scene.cycles.transparent_max_bounces=160; scene.cycles.max_bounces=5
 scene.view_settings.view_transform='Standard'; scene.view_settings.look='None'
 for win in (bpy.context.window_manager.windows if bpy.context.window_manager else []):
     for ar in win.screen.areas:
